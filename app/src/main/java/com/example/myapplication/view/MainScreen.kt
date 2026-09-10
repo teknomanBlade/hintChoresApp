@@ -90,8 +90,10 @@ fun MainScreen(vm: MainViewModel) {
                     TimePickerSection(
                         amount = vm.uiState.amount,
                         selectedUnit = vm.uiState.selectedUnit,
+                        selectedRecurrence = vm.uiState.selectedRecurrence,
                         onAmountChange = vm::onAmountChange,
-                        onUnitSelected = vm::onUnitSelected
+                        onUnitSelected = vm::onUnitSelected,
+                        onRecurrenceSelected = vm::onRecurrenceSelected
                     )
                 }
             }

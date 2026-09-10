@@ -8,6 +8,6 @@ enum class TimeUnitType {
 }
 
 data class ReminderDelay(
-    val amount: Int,
+    val amount: Double,
     val unit: TimeUnitType
 )

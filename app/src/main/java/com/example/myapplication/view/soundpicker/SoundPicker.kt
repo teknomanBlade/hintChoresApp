@@ -34,8 +34,14 @@ fun SoundPicker(
                     selected = selected == sound,
                     onClick = { onSelected(sound) }
                 )
+                val soundName = when (sound) {
+                    NotificationSound.Default -> "Predeterminado"
+                    NotificationSound.Soft -> "Suave"
+                    NotificationSound.Alarm -> "Alarma"
+                    NotificationSound.Silent -> "Silencio"
+                }
                 Text(
-                    text = sound.channelId,
+                    text = soundName,
                     modifier = Modifier.padding(start = 8.dp)
                 )
             }

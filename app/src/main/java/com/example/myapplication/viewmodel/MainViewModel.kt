@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.core.data.coroutines.ReminderUIState
 import com.example.myapplication.domain.model.NotificationSound
+import com.example.myapplication.domain.model.Recurrence
 import com.example.myapplication.domain.model.ReminderDelay
 import com.example.myapplication.domain.model.ReminderSound
 import com.example.myapplication.domain.model.TimeUnitType
@@ -41,14 +42,18 @@ class MainViewModel(
         private set
 
     fun onAmountChange(value: String) {
-        uiState = uiState.copy(amount = value.filter { it.isDigit() })
+        uiState = uiState.copy(amount = value.filter { it.isDigit() || it == '.' || it == ',' }.replace(',', '.'))
     }
 
     fun onUnitSelected(unit: TimeUnitType) {
         uiState = uiState.copy(selectedUnit = unit)
     }
 
-    var delayMinutes by mutableIntStateOf(repository.getDelay())
+    fun onRecurrenceSelected(recurrence: Recurrence) {
+        uiState = uiState.copy(selectedRecurrence = recurrence)
+    }
+
+    var delayMinutes by mutableStateOf(repository.getDelay())
         private set
 
     var serviceEnabled by mutableStateOf(false)
@@ -59,7 +64,7 @@ class MainViewModel(
             addReminderMessage.invoke(message)
         }
     }
-    fun onDelaySelected(minutes: Int) {
+    fun onDelaySelected(minutes: Double) {
         delayMinutes = minutes
         repository.saveDelay(minutes)
     }
@@ -69,25 +74,29 @@ class MainViewModel(
         }
     }
     fun createPhotoReminderWithTimeAndSoundPicker(imagePath: String){
-        val amount = uiState.amount.toIntOrNull() ?: return
+        val amount = uiState.amount.toDoubleOrNull() ?: return
         viewModelScope.launch {
-            // 1. Obtenemos los valores de los UseCases (asumiendo que devuelven Flow o son suspend)
-            val selectedMessageText = getSelectedMessageUseCase.invoke()?.text ?: "Recordatorio"
+            // 1. Obtenemos el mensaje seleccionado
+            val selectedMessage = getSelectedMessageUseCase.invoke()
+            val messageText = selectedMessage?.text ?: "Recordatorio"
+            val messageId = selectedMessage?.id ?: System.currentTimeMillis() // Fallback ID
 
             // 2. Obtenemos el ID del sonido y lo convertimos al objeto sealed class
             val soundObject = mapIdToNotificationSound(getSelectedSoundUseCase.invoke())
 
-            // 3. Invocamos el UseCase con el objeto correcto
+            // 3. Invocamos el UseCase con el objeto correcto incluyendo Recurrence
             createReminderWithSFXUseCase.invoke(
-                message = selectedMessageText,
+                messageId = messageId,
+                message = messageText,
                 imagePath = imagePath,
                 reminderDelay = ReminderDelay(amount, uiState.selectedUnit),
-                sound = soundObject
+                sound = soundObject,
+                recurrence = uiState.selectedRecurrence
             )
         }
     }
     fun createPhotoReminderWithTimePicker(imagePath: String) {
-        val amount = uiState.amount.toIntOrNull() ?: return
+        val amount = uiState.amount.toDoubleOrNull() ?: return
         viewModelScope.launch {
             createReminderWithTimePickerUseCase.invoke(getSelectedMessageUseCase.invoke()?.text.toString(), imagePath, ReminderDelay(amount, uiState.selectedUnit))
         }

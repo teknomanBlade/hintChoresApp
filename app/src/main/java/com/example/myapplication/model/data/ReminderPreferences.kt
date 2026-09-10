@@ -8,11 +8,18 @@ class ReminderPreferences(private val context: Context) {
     private val prefs =
         context.getSharedPreferences("reminder_prefs", Context.MODE_PRIVATE)
 
-    fun saveDelay(minutes: Int) {
-        prefs.edit { putInt("delay_minutes", minutes) }
+    fun saveDelay(minutes: Double) {
+        prefs.edit { putFloat("delay_minutes", minutes.toFloat()) }
     }
 
-    fun getDelay(): Int {
-        return prefs.getInt("delay_minutes", 60)
+    fun getDelay(): Double {
+        val value = prefs.all["delay_minutes"]
+        return when (value) {
+            is Float -> value.toDouble()
+            is Int -> value.toDouble()
+            is Long -> value.toDouble()
+            is Double -> value
+            else -> 60.0
+        }
     }
 }

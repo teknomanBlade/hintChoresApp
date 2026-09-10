@@ -27,5 +27,6 @@ class ReminderWorker(
         const val KEY_MESSAGE = "key_message"
         const val KEY_IMAGE_PATH = "key_image_path"
         const val KEY_CHANNEL_ID = "key_channel_id"
+        const val KEY_MESSAGE_ID = "key_message_id"
     }
 }

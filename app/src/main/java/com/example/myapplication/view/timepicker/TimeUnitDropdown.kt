@@ -19,18 +19,25 @@ fun TimeUnitDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Box() {
+    val options = listOf(
+        TimeUnitType.MINUTES to "Minutos",
+        TimeUnitType.HOURS to "Horas",
+        TimeUnitType.DAYS to "Días",
+        TimeUnitType.MONTHS to "Meses"
+    )
+
+    Box {
         OutlinedButton(onClick = { expanded = true }) {
-            Text(selected.name)
+            Text(options.find { it.first == selected }?.second ?: selected.name)
         }
 
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            TimeUnitType.entries.forEach { unit ->
+            options.forEach { (unit, label) ->
                 DropdownMenuItem(
-                    text = { Text(unit.name) },
+                    text = { Text(label) },
                     onClick = {
                         expanded = false
                         onSelected(unit)
