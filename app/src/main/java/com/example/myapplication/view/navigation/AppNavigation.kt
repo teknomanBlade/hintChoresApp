@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.myapplication.view.MainScreen
+import com.example.myapplication.view.messages.EditMessageScreen
 import com.example.myapplication.view.messages.MessagesScreen
 import com.example.myapplication.view.permissions.PermissionScreen
 import com.example.myapplication.viewmodel.MainViewModel
@@ -51,7 +52,22 @@ fun AppNavigation(
         // --- PANTALLA DE MENSAJES ---
         composable(Screen.MessagesScreen.route) {
             // Reemplaza con tu Composable de mensajes
-            MessagesScreen()
+            MessagesScreen(
+                onEditMessage = { id ->
+                    navController.navigate(Screen.EditMessageScreen.createRoute(id))
+                }
+            )
+        }
+
+        // --- PANTALLA DE EDICIÓN DE MENSAJE ---
+        composable(Screen.EditMessageScreen.route) { backStackEntry ->
+            val messageId = backStackEntry.arguments?.getString("messageId")?.toLongOrNull()
+            if (messageId != null) {
+                EditMessageScreen(
+                    messageId = messageId,
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
     }
 }

@@ -37,18 +37,16 @@ class MessagesViewModel(
         loadMessages()
     }
     fun toggleFavorite(id: Long) = viewModelScope.launch {
-        // 1. Buscamos el mensaje en la lista actual
         val messageToUpdate = _messages.value.find { it.id == id }
 
         messageToUpdate?.let { msg ->
-            // 2. Creamos la copia con el estado invertido
-            val updatedMsg = msg.copy(isFavorite = !msg.isFavorite)
-
-            // 3. PERSISTENCIA: Guardamos el cambio en DataStore a través del UseCase
-            updateMessage(updatedMsg.id)
-
-            // 4. Refrescamos la UI desde la fuente de verdad (DataStore)
+            updateMessage.toggleFavorite(msg.id)
             loadMessages()
         }
+    }
+
+    fun updateText(id: Long, newText: String) = viewModelScope.launch {
+        updateMessage.updateText(id, newText)
+        loadMessages()
     }
 }

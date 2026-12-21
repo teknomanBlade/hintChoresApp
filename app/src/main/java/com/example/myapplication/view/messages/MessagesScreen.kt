@@ -11,8 +11,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -35,7 +36,10 @@ import com.example.myapplication.viewmodel.MessagesViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun MessagesScreen(vm: MessagesViewModel = koinViewModel()) {
+fun MessagesScreen(
+    vm: MessagesViewModel = koinViewModel(),
+    onEditMessage: (Long) -> Unit
+) {
 
     val messages by vm.messages.collectAsState()
     val sortedMessages = messages.sortedByDescending { it.isFavorite }
@@ -81,8 +85,11 @@ fun MessagesScreen(vm: MessagesViewModel = koinViewModel()) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(msg.text, Modifier.weight(1f))
+                        IconButton(onClick = { onEditMessage(msg.id) }) {
+                            Icon(Icons.Default.Edit, contentDescription = "Editar")
+                        }
                         IconButton(onClick = { vm.delete(msg.id) }) {
-                            Text("🗑")
+                            Icon(Icons.Default.Delete, contentDescription = "Eliminar")
                         }
                         IconButton(onClick = { vm.toggleFavorite(msg.id) }) {
                             Icon(

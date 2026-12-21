@@ -11,6 +11,7 @@ interface IMessagesRepository {
     suspend fun deleteMessage(id: Long)
     suspend fun deleteSelectedMessage()
     suspend fun updateMessage(id: Long)
+    suspend fun updateMessageText(id: Long, newText: String)
     suspend fun saveSelectedMessage(text: String)
     suspend fun saveSelectedSound(sound: String)
     fun getSelectedSound(): Flow<String?>
