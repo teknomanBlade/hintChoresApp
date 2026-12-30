@@ -25,4 +25,10 @@ class HistoryViewModel(
             repository.cancelReminder(id)
         }
     }
+
+    fun cancelReminder(reminder: ScheduledReminder) {
+        viewModelScope.launch {
+            repository.cancelReminder(reminder)
+        }
+    }
 }

@@ -45,8 +45,14 @@ fun HistoryScreen(vm: HistoryViewModel = koinViewModel()) {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(reminders) { reminder ->
-                    ReminderHistoryItem(reminder, onCancel = { vm.cancelReminder(reminder.id) })
+                items(
+                    items = reminders,
+                    key = { it.workId ?: "local_${it.id}" }
+                ) { reminder ->
+                    ReminderHistoryItem(
+                        reminder = reminder,
+                        onCancel = { vm.cancelReminder(reminder) }
+                    )
                 }
             }
         }
@@ -55,8 +61,12 @@ fun HistoryScreen(vm: HistoryViewModel = koinViewModel()) {
 
 @Composable
 fun ReminderHistoryItem(reminder: ScheduledReminder, onCancel: () -> Unit) {
-    val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-    val dateString = sdf.format(Date(reminder.scheduledTime))
+    val dateString = if (reminder.scheduledTime > 0L) {
+        val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+        sdf.format(Date(reminder.scheduledTime))
+    } else {
+        "Pendiente"
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -71,6 +81,13 @@ fun ReminderHistoryItem(reminder: ScheduledReminder, onCancel: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = reminder.message, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                if (reminder.isLegacyWorker) {
+                    Text(
+                        text = "Detectada en Worker${reminder.workId?.let { " (ID: ${it.take(8)})" } ?: ""}",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Text(text = "Próximo: $dateString", fontSize = 14.sp, color = Color.Gray)
                 Text(text = "Recurrencia: ${reminder.recurrence}", fontSize = 14.sp)
             }

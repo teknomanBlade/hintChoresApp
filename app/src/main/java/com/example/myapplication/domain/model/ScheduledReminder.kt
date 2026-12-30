@@ -8,5 +8,7 @@ data class ScheduledReminder(
     val message: String,
     val recurrence: String,
     val scheduledTime: Long,
-    val imagePath: String? = null
+    val imagePath: String? = null,
+    val workId: String? = null,
+    val isLegacyWorker: Boolean = false
 )
