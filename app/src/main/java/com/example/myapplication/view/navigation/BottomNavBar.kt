@@ -1,6 +1,7 @@
 package com.example.myapplication.view.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
@@ -32,12 +33,22 @@ fun BottomNavBar(navController: NavHostController, currentRoute: String?) {
                     }
                 },
                 icon = {
-                    // Aquí eliges el icono según la pantalla
-                    val icon = if (screen == Screen.MainScreen) Icons.Default.Home else Icons.Default.Email
+                    val icon = when (screen) {
+                        Screen.MainScreen -> Icons.Default.Home
+                        Screen.MessagesScreen -> Icons.Default.Email
+                        Screen.HistoryScreen -> Icons.Default.DateRange
+                        else -> Icons.Default.Home
+                    }
                     Icon(imageVector = icon, contentDescription = null)
                 },
                 label = {
-                    Text(if (screen == Screen.MainScreen) "Inicio" else "Mensajes")
+                    val label = when (screen) {
+                        Screen.MainScreen -> "Inicio"
+                        Screen.MessagesScreen -> "Mensajes"
+                        Screen.HistoryScreen -> "Historial"
+                        else -> ""
+                    }
+                    Text(label)
                 }
             )
         }

@@ -78,34 +78,36 @@ class ReminderScheduler(private val context: Context, private val prefs: Reminde
             ReminderWorker.KEY_CHANNEL_ID to sound.channelId
         )
 
-        when (recurrence) {
+        val initialDelay = delay.toMillis()
 
-            Recurrence.None -> scheduleOneTime(delay, data)
-
-            Recurrence.Daily -> schedulePeriodic(1, TimeUnit.DAYS, data, messageId)
-
-            Recurrence.Weekly -> schedulePeriodic(7, TimeUnit.DAYS, data, messageId)
-
-            Recurrence.Monthly -> schedulePeriodic(30, TimeUnit.DAYS, data, messageId)
+        if (recurrence == Recurrence.None) {
+            scheduleOneTime(initialDelay, data)
+        } else {
+            // "Sincronizamos" el tiempo seleccionado (delay) con la recurrencia
+            // La primera ejecución será en 'initialDelay' y luego se repetirá cada 'interval'
+            val interval = recurrence.toMillis()
+            schedulePeriodic(interval, TimeUnit.MILLISECONDS, data, messageId, initialDelay)
         }
     }
-    private fun scheduleOneTime(delay: ReminderDelay, data: Data) {
+
+    private fun scheduleOneTime(delayMillis: Long, data: Data) {
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
-            .setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS)
+            .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
             .setInputData(data)
             .build()
 
         WorkManager.getInstance(context).enqueue(request)
     }
+
     private fun schedulePeriodic(
         repeat: Long,
         unit: TimeUnit,
         data: Data,
-        messageId: Long
+        messageId: Long,
+        initialDelayMillis: Long
     ) {
-        val request = PeriodicWorkRequestBuilder<ReminderWorker>(
-            repeat, unit
-        )
+        val request = PeriodicWorkRequestBuilder<ReminderWorker>(repeat, unit)
+            .setInitialDelay(initialDelayMillis, TimeUnit.MILLISECONDS)
             .setInputData(data)
             .build()
 

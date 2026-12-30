@@ -6,7 +6,7 @@ import com.example.myapplication.domain.model.ReminderDelay
 import com.example.myapplication.model.data.repository.ReminderRepository
 
 class CreateReminderWithSFXUseCase(private val repository: ReminderRepository) {
-    operator fun invoke(
+    suspend operator fun invoke(
         messageId: Long,
         message: String,
         imagePath: String? = null,

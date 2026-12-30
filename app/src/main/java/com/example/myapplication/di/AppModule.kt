@@ -1,5 +1,6 @@
 package com.example.myapplication.di
 
+import com.example.myapplication.core.data.ReminderLocalDataSource
 import com.example.myapplication.core.data.coroutines.DefaultDispatchersProvider
 import com.example.myapplication.core.firstrun.FirstRunManager
 import com.example.myapplication.core.messages.MessagesLocalDataSource
@@ -24,6 +25,7 @@ import com.example.myapplication.model.data.ReminderPreferences
 import com.example.myapplication.model.data.ReminderScheduler
 import com.example.myapplication.model.data.ReminderWorker
 import com.example.myapplication.model.data.repository.ReminderRepository
+import com.example.myapplication.viewmodel.HistoryViewModel
 import com.example.myapplication.viewmodel.MainViewModel
 import com.example.myapplication.viewmodel.MessagesPickerViewModel
 import com.example.myapplication.viewmodel.MessagesViewModel
@@ -48,6 +50,7 @@ val appModule = module {
     factory { GetSelectedMessageUseCase(get()) }
     factory { GetSelectedSoundUseCase(get()) }
     single { MessagesLocalDataSource(androidContext()) }
+    single { ReminderLocalDataSource(androidContext()) }
 
     single<IMessagesRepository> { MessagesRepository(get()) }
     single { NotificationProvider() }
@@ -59,7 +62,7 @@ val appModule = module {
     single { ReminderScheduler(androidContext(),get()) }
 
     // Repository
-    single { ReminderRepository(get(), get()) }
+    single { ReminderRepository(get(), get(), get()) }
     factory { UpdateMessageUseCase(get()) }
     factory { SaveSelectedMessageUseCase(get()) }
     worker { ReminderWorker(androidContext(), get(), get()) }
@@ -69,4 +72,5 @@ val appModule = module {
     viewModel { MessagesPickerViewModel(get(), get()) }
     viewModel { SoundPickerViewModel(get()) }
     viewModel { PermissionViewModel(get(), get()) }
+    viewModel { HistoryViewModel(get()) }
 }

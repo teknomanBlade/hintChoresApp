@@ -1,5 +1,6 @@
 package com.example.myapplication.domain.extensions
 
+import com.example.myapplication.domain.model.Recurrence
 import com.example.myapplication.domain.model.ReminderDelay
 import com.example.myapplication.domain.model.TimeUnitType
 
@@ -12,4 +13,13 @@ fun ReminderDelay.toMillis(): Long {
     }
 
     return (minutes * 60_000).toLong()
+}
+
+fun Recurrence.toMillis(): Long {
+    return when (this) {
+        Recurrence.None -> 0L
+        Recurrence.Daily -> 24 * 60 * 60 * 1000L
+        Recurrence.Weekly -> 7 * 24 * 60 * 60 * 1000L
+        Recurrence.Monthly -> 30 * 24 * 60 * 60 * 1000L
+    }
 }

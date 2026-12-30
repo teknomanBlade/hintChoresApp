@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.myapplication.view.MainScreen
+import com.example.myapplication.view.history.HistoryScreen
 import com.example.myapplication.view.messages.EditMessageScreen
 import com.example.myapplication.view.messages.MessagesScreen
 import com.example.myapplication.view.permissions.PermissionScreen
@@ -57,6 +58,11 @@ fun AppNavigation(
                     navController.navigate(Screen.EditMessageScreen.createRoute(id))
                 }
             )
+        }
+
+        // --- PANTALLA DE HISTORIAL ---
+        composable(Screen.HistoryScreen.route) {
+            HistoryScreen()
         }
 
         // --- PANTALLA DE EDICIÓN DE MENSAJE ---
